@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#8f1111" />
+		<title>GER Uploader</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+			rel="stylesheet" />
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+			tailwind.config = {
+				theme: {
+					extend: {
+						fontFamily: {
+							sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+						},
+						boxShadow: {
+							panel: '0 18px 40px rgba(0, 0, 0, 0.28)',
+						},
+						colors: {
+							ger: {
+								50: '#fff1f1',
+								100: '#ffd9d9',
+								200: '#ffb0b0',
+								300: '#ff7d7d',
+								400: '#ff4747',
+								500: '#e02121',
+								600: '#b81818',
+								700: '#8f1111',
+								800: '#6f0e0e',
+								900: '#400707',
+							},
+						},
+					},
+				},
+			};
+		</script>
+		<style>
+			:root {
+				color-scheme: light;
+			}
+
+			body {
+				font-family: 'Inter', sans-serif;
+				background:
+					radial-gradient(circle at top, rgba(224, 33, 33, 0.12), transparent 34%),
+					linear-gradient(135deg, #fff7f7 0%, #fffdfd 42%, #f6eded 100%);
+			}
+
+			.drop-zone.dragging {
+				border-color: #ff7d7d;
+				transform: translateY(-3px) scale(1.01);
+				box-shadow:
+					0 0 0 1px rgba(255, 125, 125, 0.2),
+					0 16px 34px rgba(0, 0, 0, 0.28);
+			}
+
+			.fade-in {
+				animation: fadeIn 0.7s ease both;
+			}
+
+			.fade-in-delay-1 {
+				animation: fadeIn 0.7s ease 0.12s both;
+			}
+
+			.fade-in-delay-2 {
+				animation: fadeIn 0.7s ease 0.24s both;
+			}
+
+			@keyframes fadeIn {
+				from {
+					opacity: 0;
+					transform: translateY(16px);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0);
+				}
+			}
+		</style>
+	</head>
+	<body class="min-h-screen text-slate-900 antialiased">
+		<main class="min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+			<div class="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl items-center">
+				<section class="grid w-full gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+					<div
+						class="flex flex-col justify-between rounded-[2rem] border border-red-100 bg-white p-6 shadow-panel sm:p-8">
+						<div class="space-y-6 fade-in">
+							<div class="flex items-center gap-5">
+								<div
+									class="flex h-24 w-24 items-center justify-center rounded-[1.5rem] border border-red-200 bg-red-50 p-3 shadow-[0_10px_24px_rgba(127,29,29,0.12)] sm:h-28 sm:w-28">
+									<img
+										src="/static/GER1.png"
+										alt="GER"
+										class="h-full w-full object-contain" />
+								</div>
+								<div>
+									<p
+										class="text-xs font-semibold uppercase tracking-[0.2em] text-red-700">
+										GER Uploader pra fatiamento no orca slicer
+									</p>
+									<h1
+										class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+										Envio rápido para o PC do lab
+									</h1>
+								</div>
+							</div>
+
+							<p class="max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+								Arraste os arquivos para a área ao lado, confirme a seleção e envie
+								direto para a pasta configurada no PC do GER.
+							</p>
+						</div>
+
+						<div class="mt-8 grid gap-4 sm:grid-cols-2 fade-in-delay-1">
+							<div
+								class="rounded-2xl border border-red-100 bg-red-50 p-4 shadow-[0_8px_24px_rgba(127,29,29,0.08)]">
+								<p class="text-xs uppercase tracking-[0.3em] text-red-900">
+									<strong>Destino</strong>
+								</p>
+								<p
+									id="targetFolder"
+									class="mt-2 break-all text-sm font-medium text-slate-800">
+									Carregando...
+								</p>
+							</div>
+							
+							<div
+								class="rounded-2xl border border-red-100 bg-red-50 p-4 shadow-[0_8px_24px_rgba(127,29,29,0.08)]">
+								<p class="text-xs uppercase tracking-[0.3em] text-red-900">
+									<strong>Status</strong>
+								</p>
+								<p
+									id="serverStatus"
+									class="mt-2 text-sm font-medium text-emerald-700">
+									Aguardando arquivos
+								</p>
+							</div>
+						</div>
+					</div>
+
+					<div
+						class="rounded-[2rem] border border-red-100 bg-white p-4 shadow-panel sm:p-6">
+						<form id="uploadForm" class="space-y-4">
+							<div
+								id="dropZone"
+								class="drop-zone flex min-h-[320px] flex-col items-center justify-center rounded-[1.75rem] border border-dashed border-red-100 bg-rose-50 px-6 py-8 text-center transition duration-300 ease-out">
+								<div
+									class="flex h-20 w-20 items-center justify-center rounded-full bg-red-700 shadow-[0_10px_24px_rgba(127,29,29,0.22)]">
+									<svg
+										xmlns="http://www.w3.org/2000/svg"
+										class="h-9 w-9 text-white"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2">
+										<path d="M12 16V4" />
+										<path d="m8 8 4-4 4 4" />
+										<path
+											d="M20 16.5A4.5 4.5 0 0 0 15.5 12H14a5 5 0 0 0-10 0 4 4 0 0 0 0 8h16a3 3 0 0 0 0-6" />
+									</svg>
+								</div>
+								<h2 class="mt-6 text-2xl font-bold text-slate-900">
+									Arraste e solte seus arquivos aqui
+								</h2>
+								<p class="mt-2 max-w-lg text-sm leading-6 text-slate-600">
+									Ou clique para escolher no computador. Você pode enviar mais de
+									um arquivo de uma vez.
+								</p>
+								<label
+									for="filesInput"
+									class="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full border border-red-700 bg-red-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-800">
+									Selecionar arquivos
+								</label>
+								<input
+									id="filesInput"
+									name="files"
+									type="file"
+									multiple
+									class="hidden" />
+							</div>
+
+							<div
+								id="fileSummary"
+								class="hidden rounded-2xl border border-red-100 bg-rose-50 p-4 shadow-[0_8px_24px_rgba(127,29,29,0.08)]">
+								<div class="flex items-center justify-between gap-4">
+									<div>
+										<p
+											class="text-xs uppercase tracking-[0.3em] text-red-200/70">
+											Selecionados
+										</p>
+										<p id="fileCount" class="mt-1 text-sm text-slate-700"></p>
+									</div>
+									<button
+										id="clearFilesBtn"
+										type="button"
+										class="rounded-full border border-red-200 bg-white px-4 py-2 text-sm text-slate-700 transition hover:bg-red-50">
+										Limpar
+									</button>
+								</div>
+								<ul
+									id="fileList"
+									class="mt-4 space-y-2 text-sm text-slate-700"></ul>
+							</div>
+
+							<div
+								class="rounded-2xl border border-red-100 bg-rose-50 p-4 shadow-[0_8px_24px_rgba(127,29,29,0.08)]">
+								<div
+									class="mb-3 flex items-center justify-between text-sm text-slate-600">
+									<strong>Progresso</strong>
+									<span id="progressLabel">0%</span>
+								</div>
+								<div class="h-3 overflow-hidden rounded-full bg-red-100">
+									<div
+										id="progressBar"
+										class="h-full w-0 rounded-full bg-gradient-to-r from-red-600 via-red-500 to-rose-400 transition-[width] duration-200"></div>
+								</div>
+							</div>
+
+							<div class="flex flex-col gap-3 sm:flex-row">
+								<button
+									id="uploadBtn"
+									type="submit"
+									class="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-700 px-5 py-4 text-base font-semibold text-white shadow-[0_10px_24px_rgba(127,29,29,0.22)] transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50">
+									<span id="uploadBtnLabel">Enviar para o lab</span>
+								</button>
+								<button
+									id="resetBtn"
+									type="button"
+									class="inline-flex items-center justify-center rounded-2xl border border-red-200 bg-white px-5 py-4 text-base font-semibold text-slate-700 transition hover:bg-red-50">
+									Resetar
+								</button>
+							</div>
+
+							<div
+								id="feedback"
+								class="hidden rounded-2xl border border-red-100 px-4 py-3 text-sm"></div>
+						</form>
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<script>
+			const dropZone = document.getElementById('dropZone');
+			const filesInput = document.getElementById('filesInput');
+			const uploadForm = document.getElementById('uploadForm');
+			const fileSummary = document.getElementById('fileSummary');
+			const fileList = document.getElementById('fileList');
+			const fileCount = document.getElementById('fileCount');
+			const clearFilesBtn = document.getElementById('clearFilesBtn');
+			const resetBtn = document.getElementById('resetBtn');
+			const uploadBtn = document.getElementById('uploadBtn');
+			const uploadBtnLabel = document.getElementById('uploadBtnLabel');
+			const progressBar = document.getElementById('progressBar');
+			const progressLabel = document.getElementById('progressLabel');
+			const feedback = document.getElementById('feedback');
+			const targetFolder = document.getElementById('targetFolder');
+			const serverPort = document.getElementById('serverPort');
+			const serverStatus = document.getElementById('serverStatus');
+
+			let selectedFiles = [];
+
+			function formatBytes(bytes) {
+				if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+				const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+				const index = Math.min(
+					Math.floor(Math.log(bytes) / Math.log(1024)),
+					units.length - 1,
+				);
+				const value = bytes / 1024 ** index;
+				return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+			}
+
+			function renderFiles() {
+				fileList.innerHTML = '';
+
+				if (!selectedFiles.length) {
+					fileSummary.classList.add('hidden');
+					return;
+				}
+
+				fileSummary.classList.remove('hidden');
+				fileCount.textContent = `${selectedFiles.length} arquivo(s) pronto(s) para envio`;
+
+				selectedFiles.forEach((file, index) => {
+					const item = document.createElement('li');
+					item.className =
+						'flex items-center justify-between gap-4 rounded-xl border border-red-100 bg-white px-4 py-3 shadow-[0_6px_16px_rgba(127,29,29,0.06)]';
+					item.innerHTML = `
+                    <div class="min-w-0">
+						<p class="truncate font-medium text-slate-800">${file.name}</p>
+						<p class="text-xs text-slate-500">${formatBytes(file.size)} • ${file.type || 'tipo desconhecido'}</p>
+                    </div>
+					<button type="button" data-index="${index}" class="remove-file rounded-full border border-red-200 bg-rose-50 px-3 py-1.5 text-xs text-slate-700 transition hover:bg-red-50">Remover</button>
+                `;
+					fileList.appendChild(item);
+				});
+
+				document.querySelectorAll('.remove-file').forEach(button => {
+					button.addEventListener('click', () => {
+						const index = Number(button.dataset.index);
+						selectedFiles.splice(index, 1);
+						syncInputFiles();
+					});
+				});
+			}
+
+			function syncInputFiles() {
+				const dataTransfer = new DataTransfer();
+				selectedFiles.forEach(file => dataTransfer.items.add(file));
+				filesInput.files = dataTransfer.files;
+				renderFiles();
+			}
+
+			function setFeedback(message, kind = 'info') {
+				feedback.className = 'rounded-2xl border px-4 py-3 text-sm';
+				feedback.classList.remove('hidden');
+
+				if (kind === 'success') {
+					feedback.classList.add(
+						'border-emerald-400/30',
+						'bg-emerald-500/10',
+						'text-emerald-200',
+					);
+				} else if (kind === 'error') {
+					feedback.classList.add('border-red-400/30', 'bg-red-500/10', 'text-red-100');
+				} else {
+					feedback.classList.add('border-red-100', 'bg-white', 'text-slate-700');
+				}
+
+				feedback.textContent = message;
+			}
+
+			function clearFeedback() {
+				feedback.classList.add('hidden');
+				feedback.textContent = '';
+			}
+
+			function resetSelection() {
+				selectedFiles = [];
+				filesInput.value = '';
+				progressBar.style.width = '0%';
+				progressLabel.textContent = '0%';
+				serverStatus.textContent = 'Aguardando arquivos';
+				serverStatus.className = 'mt-2 text-sm font-medium text-emerald-300';
+				clearFeedback();
+				renderFiles();
+			}
+
+			function addFiles(fileListToAdd) {
+				const incoming = Array.from(fileListToAdd || []);
+				if (!incoming.length) return;
+
+				selectedFiles = [...selectedFiles, ...incoming];
+				syncInputFiles();
+				clearFeedback();
+			}
+
+			dropZone.addEventListener('click', event => {
+				if (event.target.closest('button, label, input')) return;
+				filesInput.click();
+			});
+
+			dropZone.addEventListener('dragover', event => {
+				event.preventDefault();
+				dropZone.classList.add('dragging');
+			});
+
+			dropZone.addEventListener('dragleave', () => {
+				dropZone.classList.remove('dragging');
+			});
+
+			dropZone.addEventListener('drop', event => {
+				event.preventDefault();
+				dropZone.classList.remove('dragging');
+				addFiles(event.dataTransfer.files);
+			});
+
+			filesInput.addEventListener('change', () => addFiles(filesInput.files));
+			clearFilesBtn.addEventListener('click', resetSelection);
+			resetBtn.addEventListener('click', resetSelection);
+
+			uploadForm.addEventListener('submit', event => {
+				event.preventDefault();
+
+				if (!selectedFiles.length) {
+					setFeedback('Selecione pelo menos um arquivo antes de enviar.', 'error');
+					return;
+				}
+
+				const formData = new FormData();
+				selectedFiles.forEach(file => formData.append('files', file));
+
+				const xhr = new XMLHttpRequest();
+				xhr.open('POST', '/upload');
+				xhr.responseType = 'json';
+
+				xhr.upload.addEventListener('progress', event => {
+					if (!event.lengthComputable) return;
+					const percent = Math.round((event.loaded / event.total) * 100);
+					progressBar.style.width = `${percent}%`;
+					progressLabel.textContent = `${percent}%`;
+					serverStatus.textContent = 'Enviando arquivos...';
+				});
+
+				xhr.addEventListener('loadstart', () => {
+					uploadBtn.disabled = true;
+					uploadBtnLabel.textContent = 'Enviando...';
+					clearFeedback();
+				});
+
+				xhr.addEventListener('load', () => {
+					uploadBtn.disabled = false;
+					uploadBtnLabel.textContent = 'Enviar para o lab';
+
+					if (xhr.status >= 200 && xhr.status < 300) {
+						const response = xhr.response || {};
+						progressBar.style.width = '100%';
+						progressLabel.textContent = '100%';
+						serverStatus.textContent = 'Upload concluído';
+						resetSelection();
+						setFeedback(
+							`Upload concluído. ${response.saved?.length || selectedFiles.length} arquivo(s) salvo(s) em ${response.uploadDir || 'a pasta configurada'}.`,
+							'success',
+						);
+					} else {
+						const message =
+							(xhr.response && xhr.response.error) || 'Falha ao enviar os arquivos.';
+						setFeedback(message, 'error');
+						serverStatus.textContent = 'Erro no upload';
+					}
+				});
+
+				xhr.addEventListener('error', () => {
+					uploadBtn.disabled = false;
+					uploadBtnLabel.textContent = 'Enviar para o lab';
+					setFeedback('Erro de rede ao enviar os arquivos.', 'error');
+					serverStatus.textContent = 'Erro no upload';
+				});
+
+				xhr.send(formData);
+			});
+
+			async function loadConfig() {
+				try {
+					const response = await fetch('/api/config');
+					if (!response.ok) throw new Error('Config unavailable');
+					const config = await response.json();
+					targetFolder.textContent = config.uploadDir || 'Pasta não informada';
+					serverPort.textContent = config.port ? `Porta ${config.port}` : '-';
+				} catch {
+					targetFolder.textContent = 'Configuração indisponível';
+					serverPort.textContent = 'Porta indisponível';
+				}
+			}
+
+			loadConfig();
+			renderFiles();
+		</script>
+	</body>
+</html>

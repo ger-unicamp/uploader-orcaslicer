@@ -1,0 +1,14 @@
+{
+  "name": "ger-uploader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interface web mínima para upload de arquivos no laboratório GER",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}
